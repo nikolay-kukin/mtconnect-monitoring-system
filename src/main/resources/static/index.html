@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MTConnect Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 1em; }
+        .field { margin-bottom: 0.5em; }
+        label { display: inline-block; width: 80px; }
+        input { width: 200px; }
+        button { margin-top: 0.5em; }
+        .device { margin-top: 1em; padding: 0.5em; border: 1px solid #ccc; }
+        .data-item { margin-left: 1em; }
+    </style>
+</head>
+<body>
+<h1>MTConnect Devices</h1>
+
+<h2>Source Configuration</h2>
+
+<div class="field">
+    <label for="host">Host:</label>
+    <input type="text" id="host" value="localhost">
+</div>
+<div class="field">
+    <label for="port">Port:</label>
+    <input type="number" id="port" value="5050">
+</div>
+<div class="field">
+    <label for="path">Path:</label>
+    <input type="text" id="path" value="/current">
+</div>
+<div class="field">
+    <label for="intervalSec">Interval:</label>
+    <input type="number" id="intervalSec" value="3">
+</div>
+
+<button id="getConfigBtn">Get Current Config</button>
+<button id="applyConfigBtn">Apply Config</button>
+
+<h2>Devices</h2>
+<div id="devices"></div>
+
+<script>
+    const hostInput = document.getElementById('host');
+    const portInput = document.getElementById('port');
+    const pathInput = document.getElementById('path');
+    const intervalInput = document.getElementById('intervalSec');
+
+    const getConfigBtn = document.getElementById('getConfigBtn');
+    const applyConfigBtn = document.getElementById('applyConfigBtn');
+
+    // ----------------------------
+    // 1️⃣ Get current config from backend
+    // ----------------------------
+    async function loadConfig() {
+        try {
+            const res = await fetch('/api/source/current');
+            const cfg = await res.json();
+            if (cfg) {
+                hostInput.value = cfg.host || '';
+                portInput.value = cfg.port || '';
+                pathInput.value = cfg.path || '';
+                intervalInput.value = cfg.intervalSec || '';
+            } else {
+                console.log('No config yet');
+            }
+        } catch (err) {
+            console.error('Error loading config:', err);
+        }
+    }
+
+    getConfigBtn.onclick = loadConfig;
+
+    // ----------------------------
+    // 2️⃣ Apply new config to backend
+    // ----------------------------
+    applyConfigBtn.onclick = async () => {
+        const cfg = {
+            host: hostInput.value,
+            port: Number(portInput.value),
+            path: pathInput.value,
+            intervalSec: Number(intervalInput.value)
+        };
+
+        try {
+            const res = await fetch('/api/source/configure', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cfg)
+            });
+            const text = await res.text();
+            alert(text);
+        } catch (err) {
+            console.error('Error applying config:', err);
+        }
+    };
+
+    // ----------------------------
+    // 3️⃣ WebSocket for live device updates
+    // ----------------------------
+    const ws = new WebSocket("ws://" + window.location.host + "/ws/streams");
+    const devicesDiv = document.getElementById('devices');
+
+    ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        devicesDiv.innerHTML = '';
+
+        data.deviceStreams.forEach(d => {
+            const div = document.createElement('div');
+            div.className = 'device';
+            div.innerHTML = `<strong>${d.name}</strong> (${d.uuid})<br>Data Items:`;
+
+            const ul = document.createElement('ul');
+            d.dataItems.forEach(di => {
+                const li = document.createElement('li');
+                li.className = 'data-item';
+                li.textContent = `${di.dataItemId} = ${di.value} @ ${di.timestamp}`;
+                ul.appendChild(li);
+            });
+
+            div.appendChild(ul);
+            devicesDiv.appendChild(div);
+        });
+    };
+
+    ws.onopen = () => console.log("✅ WebSocket connected");
+    ws.onclose = () => console.log("⚠️ WebSocket disconnected");
+    ws.onerror = (err) => console.error("WebSocket error:", err);
+
+    // ----------------------------
+    // Initial load
+    // ----------------------------
+    loadConfig();
+</script>
+</body>
+</html>
