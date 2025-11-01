@@ -12,5 +12,12 @@ export async function applyConfig(config) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config),
     });
+
+    if (!res.ok) {
+        const text = await res.text();
+        console.error('Apply config failed:', text);
+        throw new Error(text || 'Failed to apply config');
+    }
+
     return res.text();
-}
+};

@@ -24,10 +24,11 @@ export default function ConfigForm() {
 
     const handleApplyConfig = async () => {
         try {
-            const msg = await applyConfig(config);
-            alert(msg);
+            await applyConfig(config);
+            // Просто обновляем состояние, не показываем alert
+            console.log('Config applied successfully');
         } catch (e) {
-            alert('Failed to apply config');
+            console.error(e);
         }
     };
 
