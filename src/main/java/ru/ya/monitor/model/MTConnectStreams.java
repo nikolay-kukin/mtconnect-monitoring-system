@@ -37,5 +37,6 @@ public class MTConnectStreams {
         private String dataItemId;
         private String value;
         private String timestamp;
+        private String type;
     }
 }

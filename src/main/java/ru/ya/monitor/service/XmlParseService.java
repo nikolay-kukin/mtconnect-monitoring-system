@@ -45,7 +45,8 @@ public class XmlParseService {
                     dataItemList.add(new MTConnectStreams.DataItem(
                             di.getAttribute("dataItemId"),
                             di.getTextContent(),
-                            di.getAttribute("timestamp")
+                            di.getAttribute("timestamp"),
+                            di.getAttribute("type")
                     ));
                 }
                 deviceStreams.add(new MTConnectStreams.DeviceStream(name, uuid, dataItemList));

@@ -30,10 +30,12 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                         <button style={{ marginLeft: '1em' }} onClick={() => setEditingDevice(d)}>
                             Настройка отображения
                         </button>
-                        <ul>
+                        <ul style={{ listStyleType: "none", paddingLeft: 0, margin: 0 }}>
                             {visibleItems.map((di) => (
                                 <li key={di.dataItemId}>
-                                    {di.dataItemId}: {di.value} ({di.timestamp})
+                                    {di.dataItemId}:{" "}
+                                    <span style={{ color: "#F29766"}}>{di.value}</span>{" "}
+                                    ({di.timestamp}) [{di.type}]
                                 </li>
                             ))}
                         </ul>
