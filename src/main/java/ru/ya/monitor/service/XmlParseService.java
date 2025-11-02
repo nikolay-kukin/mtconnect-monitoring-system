@@ -37,19 +37,30 @@ public class XmlParseService {
                 String name = deviceEl.getAttribute("name");
                 String uuid = deviceEl.getAttribute("uuid");
 
-                NodeList dataItems = deviceEl.getElementsByTagName("DataItem");
-                List<MTConnectStreams.DataItem> dataItemList = new ArrayList<>();
+                List<MTConnectStreams.ComponentStream> components = new ArrayList<>();
+                NodeList compNodes = deviceEl.getElementsByTagName("ComponentStream");
 
-                for (int j = 0; j < dataItems.getLength(); j++) {
-                    Element di = (Element) dataItems.item(j);
-                    dataItemList.add(new MTConnectStreams.DataItem(
-                            di.getAttribute("dataItemId"),
-                            di.getTextContent(),
-                            di.getAttribute("timestamp"),
-                            di.getAttribute("type")
-                    ));
+                for (int j = 0; j < compNodes.getLength(); j++) {
+                    Element compEl = (Element) compNodes.item(j);
+                    String componentName = compEl.getAttribute("component");
+
+                    NodeList dataItems = compEl.getElementsByTagName("DataItem");
+                    List<MTConnectStreams.DataItem> dataItemList = new ArrayList<>();
+
+                    for (int k = 0; k < dataItems.getLength(); k++) {
+                        Element di = (Element) dataItems.item(k);
+                        dataItemList.add(new MTConnectStreams.DataItem(
+                                di.getAttribute("dataItemId"),
+                                di.getTextContent(),
+                                di.getAttribute("timestamp"),
+                                di.getAttribute("type")
+                        ));
+                    }
+
+                    components.add(new MTConnectStreams.ComponentStream(componentName, dataItemList));
                 }
-                deviceStreams.add(new MTConnectStreams.DeviceStream(name, uuid, dataItemList));
+
+                deviceStreams.add(new MTConnectStreams.DeviceStream(name, uuid, components));
             }
 
             MTConnectStreams result = new MTConnectStreams(header, deviceStreams);

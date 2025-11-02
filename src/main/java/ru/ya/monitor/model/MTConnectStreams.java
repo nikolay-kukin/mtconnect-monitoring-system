@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -27,7 +28,15 @@ public class MTConnectStreams {
     public static class DeviceStream {
         private String name;
         private String uuid;
-        private List<DataItem> dataItems;
+        private List<ComponentStream> components = new ArrayList<>();
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ComponentStream {
+        private String component;
+        private List<DataItem> dataItems = new ArrayList<>();
     }
 
     @Data

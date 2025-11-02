@@ -6,12 +6,16 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
     const [editingDevice, setEditingDevice] = useState(null);
 
     // Сбрасываем фильтры при обновлении Source Config
-    // resetFiltersSignal может быть просто счетчиком, увеличиваемый при обновлении
     useEffect(() => {
         setFilters({});
     }, [resetFiltersSignal]);
 
-    if (!streams) return <p>No data yet...</p>;
+    // Лог входящих данных для отладки
+    useEffect(() => {
+        console.log('🔹 Received streams:', streams);
+    }, [streams]);
+
+    if (!streams?.deviceStreams?.length) return <p>No data yet...</p>;
 
     const handleSaveFilter = (uuid, selectedParams) => {
         setFilters((prev) => ({ ...prev, [uuid]: selectedParams }));
@@ -22,7 +26,9 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
             <h2>Devices</h2>
             {streams.deviceStreams.map((d) => {
                 const deviceFilter = filters[d.uuid];
-                const visibleItems = d.dataItems.filter((di) => deviceFilter ? deviceFilter[di.dataItemId] : true);
+                const visibleItems = d.dataItems.filter((di) =>
+                    deviceFilter ? deviceFilter[di.dataItemId] : true
+                );
 
                 return (
                     <div key={d.uuid} style={{ border: '1px solid #ccc', margin: '1em', padding: '0.5em' }}>
@@ -39,10 +45,8 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                             {visibleItems.map((di) => {
                                 const tsNumber = Number(di.timestamp);
                                 const date = new Date(tsNumber);
-                                let fullFormatted = "Invalid Date";
-
-                                if (!isNaN(date.getTime())) {
-                                    const formatted = date.toLocaleString("ru-RU", {
+                                const fullFormatted = !isNaN(date.getTime())
+                                    ? `${date.toLocaleString("ru-RU", {
                                         day: "2-digit",
                                         month: "2-digit",
                                         year: "numeric",
@@ -50,10 +54,8 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                                         minute: "2-digit",
                                         second: "2-digit",
                                         hour12: false
-                                    });
-                                    const ms = String(date.getMilliseconds()).padStart(3, "0");
-                                    fullFormatted = `${formatted}.${ms}`;
-                                }
+                                    })}.${String(date.getMilliseconds()).padStart(3, "0")}`
+                                    : "Invalid Date";
 
                                 return (
                                     <li key={di.dataItemId} style={{ marginBottom: "4px" }}>

@@ -3,15 +3,15 @@ package ru.ya.monitor.service;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import ru.ya.monitor.dto.SourceConfigDto;
+import ru.ya.monitor.model.FrontDeviceStream;
 import ru.ya.monitor.model.MTConnectStreams;
 import ru.ya.monitor.websocket.StreamWebSocketHandler;
 
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
@@ -20,27 +20,29 @@ import java.util.concurrent.atomic.AtomicReference;
 public class PollingService {
 
     private final XmlParseService parser;
-    @Lazy
-    @Autowired
-    private StreamWebSocketHandler wsHandler;
+    private final StreamWebSocketHandler wsHandler;
+    private final ClickHouseService clickHouseService;
 
     private final AtomicReference<SourceTask> currentTask = new AtomicReference<>();
     private final WebClient client = WebClient.builder().build();
-    @Getter
-    private SourceConfigDto currentConfig; // хранение последнего конфига
 
+    @Getter
+    private SourceConfigDto currentConfig;
+
+    /**
+     * Настройка источника MTConnect
+     */
     public void configure(String host, int port, String path, int intervalSec) {
         SourceTask task = new SourceTask(host, port, path, intervalSec);
         currentTask.set(task);
-        currentConfig = new SourceConfigDto();
-        currentConfig.setHost(host);
-        currentConfig.setPort(port);
-        currentConfig.setPath(path);
-        currentConfig.setIntervalSec(intervalSec);
+        currentConfig = new SourceConfigDto(host, port, path, intervalSec);
 
         log.info("🟢 Source configured: http://{}:{}{} ({} sec)", host, port, path, intervalSec);
     }
 
+    /**
+     * Периодический опрос источника
+     */
     @Scheduled(fixedRate = 1000)
     public void poll() {
         SourceTask task = currentTask.get();
@@ -62,10 +64,13 @@ public class PollingService {
                                 streams.getDeviceStreams().size(),
                                 streams.getHeader().getCreationTime());
 
-                        // отправка на фронт через WebSocket
+                        // Отправка на фронт через WebSocket
                         wsHandler.broadcast(streams);
+
+                        // Асинхронная запись в ClickHouse
+                        clickHouseService.saveAsync(streams);
                     }
-                }, err -> log.error("Error polling {}: {}", url, err.getMessage()));
+                }, err -> log.error("❌ Error polling {}: {}", url, err.getMessage()));
     }
 
     private static class SourceTask {
