@@ -4,13 +4,8 @@ export default function useWebSocket() {
     const [data, setData] = useState(null);
     const wsRef = useRef(null); // ссылка на WebSocket, чтобы проверять readyState
 
-    // Автоматически определяем адрес backend'а
-    const backendHost =
-        import.meta.env.DEV
-            ? 'localhost:8080' // dev — Spring Boot
-            : window.location.host; // продакшн
-
-    const wsUrl = `ws://${backendHost}/ws/streams`;
+    // URL для подключения берём из ENV
+    const wsUrl = import.meta.env.VITE_WS_BASE;
 
     useEffect(() => {
         console.log('🔌 Connecting to WebSocket:', wsUrl);
