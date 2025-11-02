@@ -9,6 +9,8 @@ Docker с платформой
 ```bash
 docker compose up --build
 ```
+npm run dev
+npm run dev -- --port 3000
 
 Симулятор в качестве источника данных 
 `ipconfig getifaddr en0` чтобы понять как обратиться к нему из докера

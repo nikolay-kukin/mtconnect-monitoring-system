@@ -2,17 +2,18 @@ import { useEffect, useState, useRef } from 'react';
 
 export default function useWebSocket() {
     const [data, setData] = useState(null);
-    const wsRef = useRef(null); // ссылка на WebSocket, чтобы проверять readyState
+    const wsRef = useRef(null);
 
-    // URL для подключения берём из ENV
-    const wsUrl = import.meta.env.VITE_WS_BASE;
+    const PRIMARY_WS = import.meta.env.VITE_WS_BASE;
+    const FALLBACK_WS = 'ws://localhost:8080/ws/streams';
 
     useEffect(() => {
-        console.log('🔌 Connecting to WebSocket:', wsUrl);
+        let wsUrl = PRIMARY_WS || FALLBACK_WS;
+        let ws;
 
-        // Проверяем, не создан ли уже WebSocket
-        if (!wsRef.current || wsRef.current.readyState === WebSocket.CLOSED) {
-            const ws = new WebSocket(wsUrl);
+        const connect = (url) => {
+            console.log('🔌 Connecting to WebSocket:', url);
+            ws = new WebSocket(url);
             wsRef.current = ws;
 
             ws.onmessage = (event) => {
@@ -23,17 +24,25 @@ export default function useWebSocket() {
                 }
             };
 
-            ws.onerror = (err) => console.error('WebSocket error:', err);
-            ws.onclose = () => console.log('WebSocket closed');
-        }
+            ws.onerror = (err) => {
+                console.error('WebSocket error:', err);
+                if (url === PRIMARY_WS) {
+                    console.warn('Trying fallback WebSocket...');
+                    connect(FALLBACK_WS); // переключаемся на fallback
+                }
+            };
 
-        // Очистка при размонтировании или повторном вызове useEffect
+            ws.onclose = () => console.log('WebSocket closed');
+        };
+
+        connect(wsUrl);
+
         return () => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
                 wsRef.current.close();
             }
         };
-    }, [wsUrl]);
+    }, [PRIMARY_WS]);
 
     return data;
 }

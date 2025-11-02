@@ -30,14 +30,40 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                         <button style={{ marginLeft: '1em' }} onClick={() => setEditingDevice(d)}>
                             Настройка отображения
                         </button>
-                        <ul style={{ listStyleType: "none", paddingLeft: 0, margin: 0 }}>
-                            {visibleItems.map((di) => (
-                                <li key={di.dataItemId}>
-                                    {di.dataItemId}:{" "}
-                                    <span style={{ color: "#F29766"}}>{di.value}</span>{" "}
-                                    ({di.timestamp}) [{di.type}]
-                                </li>
-                            ))}
+                        <ul style={{
+                            listStyleType: "none",
+                            paddingLeft: 0,
+                            margin: 0,
+                            fontFamily: "'JetBrains Mono', monospace"
+                        }}>
+                            {visibleItems.map((di) => {
+                                const tsNumber = Number(di.timestamp);
+                                const date = new Date(tsNumber);
+                                let fullFormatted = "Invalid Date";
+
+                                if (!isNaN(date.getTime())) {
+                                    const formatted = date.toLocaleString("ru-RU", {
+                                        day: "2-digit",
+                                        month: "2-digit",
+                                        year: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                        second: "2-digit",
+                                        hour12: false
+                                    });
+                                    const ms = String(date.getMilliseconds()).padStart(3, "0");
+                                    fullFormatted = `${formatted}.${ms}`;
+                                }
+
+                                return (
+                                    <li key={di.dataItemId} style={{ marginBottom: "4px" }}>
+                                        <span style={{ color: "#1F4E79", fontWeight: 500 }}>{di.dataItemId}</span>:{" "}
+                                        <span style={{ color: "#F29766", fontWeight: 400 }}>{di.value}</span>{" "}
+                                        (<span style={{ color: "#3C763D", fontWeight: 400 }}>{fullFormatted}</span>){" "}
+                                        [<span style={{ color: "#7F7F7F", fontWeight: 400 }}>{di.type}</span>]
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </div>
                 );
