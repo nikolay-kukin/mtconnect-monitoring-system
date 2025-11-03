@@ -41,6 +41,9 @@ dependencies {
     implementation 'org.apache.poi:poi:5.2.3'         // базовые классы POI
     implementation 'org.apache.poi:poi-ooxml:5.2.3'   // поддержка формата OOXML (.xlsx)
 
+    // Apache PDFBox
+    implementation 'org.apache.pdfbox:pdfbox:2.0.30'
+
     // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'

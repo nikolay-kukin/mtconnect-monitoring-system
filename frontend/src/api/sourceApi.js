@@ -20,6 +20,26 @@ async function fetchWithFallback(url, options) {
     }
 }
 
+export async function exportShiftReport({ operatorName, startTime, endTime }) {
+    const res = await fetchWithFallback(`${API_BASE}/report/shift`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            operatorName,
+            startTime,
+            endTime
+        }),
+    });
+
+    if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Ошибка при получении отчета: ${text}`);
+    }
+
+    const blob = await res.blob();
+    return blob;
+}
+
 export async function exportDeviceExcel({ deviceUuid, startTime, endTime }) {
     const res = await fetchWithFallback(`${API_BASE}/export/excel`, {
         method: 'POST',
