@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import DeviceFilterSettings from './DeviceFilterSettings';
+import DeviceExportModal from "./DeviceExportModal";
 
 export default function DeviceList({ streams, resetFiltersSignal }) {
     const [filters, setFilters] = useState({}); // { [uuid]: { dataItemId: true/false } }
     const [editingDevice, setEditingDevice] = useState(null);
+    const [exportingDevice, setExportingDevice] = useState(null);
 
     // Сбрасываем фильтры при обновлении Source Config
     useEffect(() => {
@@ -35,6 +37,9 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                         <strong>{d.name}</strong> ({d.uuid})
                         <button style={{ marginLeft: '1em' }} onClick={() => setEditingDevice(d)}>
                             Настройка отображения
+                        </button>
+                        <button style={{ marginLeft: '1em' }} onClick={() => setExportingDevice(d)}>
+                            Экспорт в Excel
                         </button>
                         <ul style={{
                             listStyleType: "none",
@@ -77,6 +82,13 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                     initialSelected={filters[editingDevice.uuid]}
                     onClose={() => setEditingDevice(null)}
                     onSave={(selected) => handleSaveFilter(editingDevice.uuid, selected)}
+                />
+            )}
+
+            {exportingDevice && (
+                <DeviceExportModal
+                    device={exportingDevice}
+                    onClose={() => setExportingDevice(null)}
                 />
             )}
         </div>

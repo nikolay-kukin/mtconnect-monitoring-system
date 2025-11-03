@@ -51,7 +51,7 @@ public class ClickHouseConfig {
                     device_uuid String,
                     device_component String,
                     data_item_id String,
-                    ts_raw String,        -- оригинальный timestamp из XML
+                    ts_raw UInt64,        -- оригинальный timestamp из XML
                     data_type String,     -- тип dataItem
                     data_value String     -- значение dataItem
                 )

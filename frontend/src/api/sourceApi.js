@@ -1,5 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080/api/source';
-const FALLBACK_BASE = 'http://localhost:8080/api/source';
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080/api';
+const FALLBACK_BASE = 'http://localhost:8080/api';
 
 // Это на время разработки чтобы вне докера поднимать пока фронт пишем
 async function fetchWithFallback(url, options) {
@@ -20,13 +20,24 @@ async function fetchWithFallback(url, options) {
     }
 }
 
+export async function exportDeviceExcel({ deviceUuid, startTime, endTime }) {
+    const res = await fetchWithFallback(`${API_BASE}/export/excel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceUuid, startTime, endTime }),
+    });
+
+    const blob = await res.blob();
+    return blob;
+}
+
 export async function getCurrentConfig() {
-    const res = await fetchWithFallback(`${API_BASE}/current`);
+    const res = await fetchWithFallback(`${API_BASE}/source/current`);
     return res.json();
 }
 
 export async function applyConfig(config) {
-    const res = await fetchWithFallback(`${API_BASE}/configure`, {
+    const res = await fetchWithFallback(`${API_BASE}/source/configure`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config),
