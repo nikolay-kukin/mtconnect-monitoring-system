@@ -16,31 +16,76 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
+/**
+ * WebSocket handler для трансляции данных MTConnect устройств на фронтенд.
+ *
+ * <p>Функционал:</p>
+ * <ul>
+ *     <li>Подключение и отключение WebSocket сессий</li>
+ *     <li>Хранение активных сессий в {@link CopyOnWriteArraySet}</li>
+ *     <li>Broadcast данных в формате {@link FrontDeviceStream} для упрощённого отображения на фронте</li>
+ * </ul>
+ *
+ * <p>Используется {@link ObjectMapper} для сериализации объектов в JSON.</p>
+ *
+ * <p>Пример использования:</p>
+ * <pre>{@code
+ * @Autowired
+ * private StreamWebSocketHandler wsHandler;
+ *
+ * wsHandler.broadcast(mtConnectStreams);
+ * }</pre>
+ */
 @Component
 public class StreamWebSocketHandler extends TextWebSocketHandler {
     private static final Logger log = LoggerFactory.getLogger(StreamWebSocketHandler.class);
+
+    /** Активные WebSocket-сессии */
     private final Set<WebSocketSession> sessions = new CopyOnWriteArraySet<>();
+
+    /** JSON-сериализатор */
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public StreamWebSocketHandler() {
-    }
+    /** Конструктор по умолчанию. */
+    public StreamWebSocketHandler() { }
 
+    /**
+     * Вызывается после установления нового WebSocket соединения.
+     *
+     * @param session новая WebSocket-сессия
+     * @throws Exception исключение при обработке соединения
+     */
     @Override
     public void afterConnectionEstablished(@NonNull WebSocketSession session) throws Exception {
         sessions.add(session);
         log.info("WebSocket session added: {}", session.getId());
     }
 
+    /**
+     * Вызывается после закрытия WebSocket-сессии.
+     *
+     * @param session закрытая сессия
+     * @param status  статус закрытия
+     */
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session,
                                       @NonNull org.springframework.web.socket.CloseStatus status) {
         sessions.remove(session);
+        log.info("WebSocket session removed: {}", session.getId());
     }
 
+    /**
+     * Трансляция MTConnect данных всем подключённым WebSocket сессиям.
+     *
+     * <p>Метод преобразует {@link MTConnectStreams} в упрощённую модель {@link FrontDeviceStream},
+     * которая удобна для отображения на фронтенде.</p>
+     *
+     * @param streams данные MTConnect для трансляции
+     */
     public void broadcast(MTConnectStreams streams) {
         if (streams == null) return;
 
-        // Маппим устройства и данные в упрощённую DTO для фронта
+        // Маппинг устройств и данных в DTO для фронта
         List<FrontDeviceStream.DeviceStream> frontDevices = streams.getDeviceStreams().stream().map(device -> {
             List<FrontDeviceStream.DataItem> items = new ArrayList<>();
             for (var component : device.getComponents()) {

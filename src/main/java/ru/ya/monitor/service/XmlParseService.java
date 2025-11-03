@@ -11,10 +11,36 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Сервис для парсинга XML-данных в объектную модель {@link MTConnectStreams}.
+ *
+ * <p>Функционал:</p>
+ * <ul>
+ *     <li>Извлечение заголовка потока (Header)</li>
+ *     <li>Извлечение всех DeviceStream и их ComponentStream</li>
+ *     <li>Извлечение DataItem для каждого ComponentStream</li>
+ * </ul>
+ *
+ * <p>Пример использования:</p>
+ * <pre>{@code
+ * MTConnectStreams streams = xmlParseService.parse(xmlString);
+ * }</pre>
+ *
+ * <p>При ошибках парсинга XML возвращается {@code null}, ошибка логируется через SLF4J.</p>
+ */
 @Slf4j
 @Service
 public class XmlParseService {
 
+    /**
+     * Парсинг XML-строки MTConnect в объект {@link MTConnectStreams}.
+     *
+     * <p>Метод разбирает XML-данные, извлекает Header, DeviceStream, ComponentStream и DataItem,
+     * формирует вложенные объекты и возвращает их в виде {@link MTConnectStreams}.</p>
+     *
+     * @param xml XML-строка с данными MTConnect
+     * @return {@link MTConnectStreams} с разобранными данными или {@code null} при ошибке парсинга
+     */
     public MTConnectStreams parse(String xml) {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -64,7 +90,7 @@ public class XmlParseService {
             }
 
             MTConnectStreams result = new MTConnectStreams(header, deviceStreams);
-            log.info("✅ Parsed {} devices from MTConnect stream", deviceStreams.size());
+            log.info("Parsed {} devices from MTConnect stream", deviceStreams.size());
             return result;
 
         } catch (Exception e) {
