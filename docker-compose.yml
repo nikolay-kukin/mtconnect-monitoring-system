@@ -1,0 +1,73 @@
+name: ${COMPOSE_PROJECT_NAME}
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${BACKEND_CONTAINER_NAME}
+    image: ${BACKEND_IMAGE_NAME}
+    ports:
+      - "${BACKEND_PORT}:8080"
+    environment:
+      - FRONTEND_EXTERNAL_HOST=${FRONTEND_EXTERNAL_HOST}
+      - FRONTEND_PORT=${FRONTEND_PORT}
+      - CLICKHOUSE_INTERNAL_HOST=${CLICKHOUSE_INTERNAL_HOST}
+      - CLICKHOUSE_HTTP_PORT=${CLICKHOUSE_HTTP_PORT}
+      - CLICKHOUSE_USER=${CLICKHOUSE_USER}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
+    depends_on:
+      - clickhouse
+    networks:
+      - dev-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - API_BASE=${API_BASE}
+        - WS_BASE=${WS_BASE}
+    container_name: ${FRONTEND_CONTAINER_NAME}
+    image: ${FRONTEND_IMAGE_NAME}
+    ports:
+      - "${FRONTEND_PORT}:80"
+    depends_on:
+      - backend
+    networks:
+      - dev-net
+
+  clickhouse:
+    image: ${CLICKHOUSE_IMAGE}
+    container_name: ${CLICKHOUSE_CONTAINER_NAME}
+    ports:
+      - "${CLICKHOUSE_HTTP_PORT}:8123"
+      - "${CLICKHOUSE_TCP_PORT}:9000"
+    environment:
+      - CLICKHOUSE_USER=${CLICKHOUSE_USER}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    restart: unless-stopped
+    networks:
+      - dev-net
+
+  ch-ui:
+    image: ${CH_UI_IMAGE}
+    container_name: ${CH_UI_CONTAINER_NAME}
+    ports:
+      - "${CH_UI_PORT}:5521"
+    environment:
+      VITE_CLICKHOUSE_URL: "${CH_UI_URL}"
+      VITE_CLICKHOUSE_USER: "${CH_UI_USER}"
+      VITE_CLICKHOUSE_PASS: "${CH_UI_PASS}"
+    depends_on:
+      - clickhouse
+    networks:
+      - dev-net
+
+networks:
+  dev-net:
+    driver: bridge
