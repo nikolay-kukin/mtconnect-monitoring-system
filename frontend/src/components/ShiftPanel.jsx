@@ -3,23 +3,20 @@ import { exportShiftReport } from '../api/sourceApi';
 
 export default function ShiftPanel({ isConnected }) {
     const [shiftStart, setShiftStart] = useState(null);
-    const [shiftInitialized, setShiftInitialized] = useState(false); // флаг, чтобы старт смены был один раз
+    const [shiftInitialized, setShiftInitialized] = useState(false);
     const [elapsed, setElapsed] = useState('00:00:00');
     const [showModal, setShowModal] = useState(false);
 
-    // Установка начала смены после первого подключения
     useEffect(() => {
         if (isConnected && !shiftInitialized) {
             const now = new Date();
             setShiftStart(now);
-            setShiftInitialized(true); // отмечаем, что смена стартовала
+            setShiftInitialized(true);
         }
     }, [isConnected, shiftInitialized]);
 
-    // Таймер смены
     useEffect(() => {
         if (!shiftStart) return;
-
         const interval = setInterval(() => {
             const diff = Date.now() - shiftStart.getTime();
             const totalSeconds = Math.floor(diff / 1000);
@@ -28,7 +25,6 @@ export default function ShiftPanel({ isConnected }) {
             const s = String(totalSeconds % 60).padStart(2, '0');
             setElapsed(`${h}:${m}:${s}`);
         }, 1000);
-
         return () => clearInterval(interval);
     }, [shiftStart]);
 
@@ -48,19 +44,31 @@ export default function ShiftPanel({ isConnected }) {
         <div
             style={{
                 marginBottom: '1em',
-                padding: '0.8em 1em',
+                padding: '1em',
                 border: '1px solid #ccc',
                 borderRadius: 8,
                 fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '1rem', // единый размер шрифта для всего компонента
                 background: '#f9f9f9',
+                boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
             }}
         >
-            <div>Начало смены: <strong>{fullFormatted}</strong></div>
-            <div>Время работы: <strong>{elapsed}</strong></div>
+            <h3>Текущая смена</h3>
+            <div style={{ marginBottom: 6 }}>Начало смены: <strong>{fullFormatted}</strong></div>
+            <div style={{ marginBottom: 10 }}>Время работы: <strong>{elapsed}</strong></div>
 
             <button
-                style={{ marginTop: 8 }}
-                disabled={!shiftStart} // кнопка активна только когда shiftStart установлен
+                style={{
+                    marginTop: 8,
+                    padding: '6px 12px',
+                    fontFamily: "'JetBrains Mono', monospace",
+                    cursor: shiftStart ? 'pointer' : 'not-allowed',
+                    borderRadius: 4,
+                    border: '1px solid #000',   // черная рамка
+                    backgroundColor: '#e0e0e0', // светло-серый фон
+                    color: '#000',              // черный текст
+                }}
+                disabled={!shiftStart}
                 onClick={() => setShowModal(true)}
             >
                 Сформировать отчет по смене
@@ -76,17 +84,16 @@ export default function ShiftPanel({ isConnected }) {
     );
 }
 
-// Вспомогательная функция — возвращает UTC millis
+// Вспомогательная функция
 const parseToUtcMillis = (dateString) => {
     const [datePart, timePart] = dateString.split(', ');
     const [day, month, year] = datePart.split('.').map(Number);
     const [hour, minute, secondMs] = timePart.split(':');
     const [second, ms] = secondMs.split('.').map(Number);
-    const localDate = new Date(year, month - 1, day, hour, minute, second, ms);
-    return localDate.getTime();
+    return new Date(year, month - 1, day, hour, minute, second, ms).getTime();
 };
 
-// Модальное окно формирования отчета
+// Модальное окно оставляем без изменений
 function ShiftReportModal({ startDate, onClose }) {
     const formatForDisplay = (date) =>
         `${date.toLocaleString('ru-RU', {
@@ -142,16 +149,23 @@ function ShiftReportModal({ startDate, onClose }) {
                 padding: '1em',
                 zIndex: 1000,
                 fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '1rem',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             }}
         >
-            <h3>📄 Отчет по смене</h3>
+            <h3>Отчет по смене</h3>
 
             <label>Оператор:</label>
             <input
                 type="text"
                 value={operator}
                 onChange={(e) => setOperator(e.target.value)}
-                style={{ width: '100%', marginBottom: 8 }}
+                style={{
+                    width: '100%',
+                    marginBottom: 8,
+                    fontFamily: 'inherit',   // наследуем JetBrains Mono
+                    fontSize: 'inherit',     // наследуем единый размер шрифта
+                }}
             />
 
             <label>Начало смены (dd.MM.yyyy, HH:mm:ss.SSS):</label>
@@ -159,7 +173,12 @@ function ShiftReportModal({ startDate, onClose }) {
                 type="text"
                 value={startTimeStr}
                 onChange={(e) => setStartTimeStr(e.target.value)}
-                style={{ width: '100%', marginBottom: 8 }}
+                style={{
+                    width: '100%',
+                    marginBottom: 8,
+                    fontFamily: 'inherit',   // наследуем JetBrains Mono
+                    fontSize: 'inherit',     // наследуем единый размер шрифта
+                }}
             />
 
             <label>Окончание смены (dd.MM.yyyy, HH:mm:ss.SSS):</label>
@@ -167,14 +186,19 @@ function ShiftReportModal({ startDate, onClose }) {
                 type="text"
                 value={endTimeStr}
                 onChange={(e) => setEndTimeStr(e.target.value)}
-                style={{ width: '100%', marginBottom: 12 }}
+                style={{
+                    width: '100%',
+                    marginBottom: 8,
+                    fontFamily: 'inherit',   // наследуем JetBrains Mono
+                    fontSize: 'inherit',     // наследуем единый размер шрифта
+                }}
             />
 
             <div>
-                <button onClick={handleDownload} disabled={loading}>
+                <button onClick={handleDownload} disabled={loading} style={{ padding: '6px 12px' }}>
                     {loading ? 'Формируется...' : 'Скачать PDF'}
                 </button>
-                <button style={{ marginLeft: 10 }} onClick={onClose}>
+                <button style={{ marginLeft: 10, padding: '6px 12px' }} onClick={onClose}>
                     Отмена
                 </button>
             </div>

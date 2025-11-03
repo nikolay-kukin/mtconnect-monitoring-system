@@ -7,17 +7,11 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
     const [editingDevice, setEditingDevice] = useState(null);
     const [exportingDevice, setExportingDevice] = useState(null);
 
-    // Сбрасываем фильтры при обновлении Source Config
-    useEffect(() => {
-        setFilters({});
-    }, [resetFiltersSignal]);
+    useEffect(() => setFilters({}), [resetFiltersSignal]);
 
-    // Лог входящих данных для отладки
-    useEffect(() => {
-        console.log('🔹 Received streams:', streams);
-    }, [streams]);
+    useEffect(() => console.log('🔹 Received streams:', streams), [streams]);
 
-    if (!streams?.deviceStreams?.length) return <p>No data yet...</p>;
+    if (!streams?.deviceStreams?.length) return <p>Данных пока нет...</p>;
 
     const handleSaveFilter = (uuid, selectedParams) => {
         setFilters((prev) => ({ ...prev, [uuid]: selectedParams }));
@@ -25,7 +19,16 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
 
     return (
         <div>
-            <h2>Devices</h2>
+            <h2
+                style={{
+                    fontFamily: "'JetBrains Mono', blood",
+                    fontSize: '1.8rem',
+                    fontWeight: 900,
+                    marginBottom: '0.5em',
+                }}
+            >
+                Подключенные устройства
+            </h2>
             {streams.deviceStreams.map((d) => {
                 const deviceFilter = filters[d.uuid];
                 const visibleItems = d.dataItems.filter((di) =>
@@ -33,20 +36,60 @@ export default function DeviceList({ streams, resetFiltersSignal }) {
                 );
 
                 return (
-                    <div key={d.uuid} style={{ border: '1px solid #ccc', margin: '1em', padding: '0.5em' }}>
-                        <strong>{d.name}</strong> ({d.uuid})
-                        <button style={{ marginLeft: '1em' }} onClick={() => setEditingDevice(d)}>
-                            Настройка отображения
-                        </button>
-                        <button style={{ marginLeft: '1em' }} onClick={() => setExportingDevice(d)}>
-                            Экспорт в Excel
-                        </button>
-                        <ul style={{
-                            listStyleType: "none",
-                            paddingLeft: 0,
-                            margin: 0,
-                            fontFamily: "'JetBrains Mono', monospace"
-                        }}>
+                    <div
+                        key={d.uuid}
+                        style={{
+                            border: '1px solid #ccc',
+                            borderRadius: 8,
+                            padding: '1em',
+                            marginBottom: '1em',
+                            fontFamily: "'JetBrains Mono', monospace",
+                            background: '#f9f9f9',
+                            boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
+                        }}
+                    >
+                        {/* Имя устройства как подзаголовок */}
+                        <h3 style={{ marginTop: 0, marginBottom: 8 }}>{d.name}</h3>
+                        <div style={{ marginBottom: 8, color: '#555' }}>UUID: {d.uuid}</div>
+
+                        {/* Кнопки на отдельной линии */}
+                        <div style={{ marginBottom: 12 }}>
+                            <button
+                                onClick={() => setEditingDevice(d)}
+                                style={{
+                                    marginTop: 8,
+                                    marginRight: 8,
+                                    padding: '6px 12px',
+                                    fontFamily: "'JetBrains Mono', monospace",
+                                    borderRadius: 4,
+                                    cursor: 'pointer',
+                                    border: '1px solid #000',   // черная рамка
+                                    backgroundColor: '#e0e0e0', // светло-серый фон
+                                    color: '#000',              // черный текст
+                                }}
+                            >
+                                Настройка отображения
+                            </button>
+                            <button
+                                onClick={() => setExportingDevice(d)}
+                                style={{
+                                    marginTop: 8,
+                                    marginRight: 8,
+                                    padding: '6px 12px',
+                                    fontFamily: "'JetBrains Mono', monospace",
+                                    borderRadius: 4,
+                                    cursor: 'pointer',
+                                    border: '1px solid #000',   // черная рамка
+                                    backgroundColor: '#e0e0e0', // светло-серый фон
+                                    color: '#000',              // черный текст
+                                }}
+                            >
+                                Экспорт в Excel
+                            </button>
+                        </div>
+
+                        {/* Дата / значения как раньше */}
+                        <ul style={{ listStyleType: 'none', paddingLeft: 0, margin: 0 }}>
                             {visibleItems.map((di) => {
                                 const tsNumber = Number(di.timestamp);
                                 const date = new Date(tsNumber);

@@ -10,7 +10,16 @@ export default function Dashboard() {
 
     return (
         <div style={{ padding: '1em' }}>
-            <h1>MTConnect Monitoring Dashboard</h1>
+            <h1
+                style={{
+                    fontFamily: "'JetBrains Mono', blood",
+                    fontSize: '2rem',
+                    fontWeight: 900,
+                    color: '#000',
+                }}
+            >
+                Панель мониторинга MTConnect
+            </h1>
             <ShiftPanel isConnected={connected} />
             <ConfigForm onApplied={() => setResetFiltersSignal((prev) => prev + 1)} />
             <DeviceList streams={streams} resetFiltersSignal={resetFiltersSignal} />
