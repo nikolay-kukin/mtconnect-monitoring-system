@@ -38,6 +38,8 @@ docker compose up --build
 * `http://localhost:5000/assets/tools` – список инструментов в XML
 * `http://localhost:5000/assets/programs` – список программ в XML
 
+Исходный код симулятора доступен в проекте [FauxNucMTConnectSimulator](https://github.com/lectorem-dev/FauxNucMTConnectSimulator.git)
+
 ## MonitoringSystem
 
 MonitoringSystem запускается в докер и выглядит следующим образом:
