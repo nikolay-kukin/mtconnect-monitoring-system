@@ -3,7 +3,7 @@ import { getCurrentConfig, applyConfig } from '../api/sourceApi';
 
 export default function ConfigForm() {
     const [config, setConfig] = useState({
-        host: '192.168.1.3',
+        host: 'host.docker.internal',
         port: 5050,
         path: '/current',
         intervalSec: 3,

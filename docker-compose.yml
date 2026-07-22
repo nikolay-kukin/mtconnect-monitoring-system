@@ -48,6 +48,8 @@ services:
     depends_on:
       clickhouse:
         condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     networks:
       - dev-net
